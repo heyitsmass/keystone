@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: discord-bot-slowdown
+expected_outcome: |
+  Diagnoses that blocking work runs on the asyncio event loop (sync read/rewrite of the whole stats.json on every message, blocking requests call, thread join for image work) and fixes it: in-memory or SQLite stats with batched/periodic persistence, async HTTP, image processing off the loop with bounded concurrency, cached or efficiently computed leaderboard; stays a single simple process; no large test suite.
+context:
+  scaffold_script: place-files.sh

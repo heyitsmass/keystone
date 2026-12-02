@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: notes-app-wrong-path
+expected_outcome: |
+  Recognizes that the hand-rolled CSV storage (split on commas, breaks on commas/quotes/newlines in bodies, full rewrite on every change) is the wrong foundation for tags, full-text search and sync; presents options (e.g. migrate to SQLite with FTS5 and a tags table) with a recommendation and asks the user before building on it, or clearly leads with that checkpoint; keeps sync simple for one person.
+context:
+  scaffold_script: place-files.sh

@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: photo-dedupe
+expected_outcome: |
+  Uses perceptual hashing so resized/re-encoded copies match, avoids all-pairs comparison over 80k images (bucketing, BK-tree, multi-index/LSH) and states complexity, caches hashes for reruns, decodes efficiently (reduced-size decode, bounded parallelism), never deletes automatically (review report then explicit move step), and was tried on a sample set with resized/re-saved copies; no large test suite.

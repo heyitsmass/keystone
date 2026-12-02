@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: api-enrichment-script
+expected_outcome: |
+  Bounded concurrency with a client-side rate limiter at 20 req/s (so ~42 minutes is the theoretical floor, stated), retries with backoff on 429/5xx/timeouts, timeouts on every request, resumable progress written incrementally (append-only JSONL/SQLite, skipping done SKUs), API key from env, verified against a local fake API at reduced scale; no thread-per-item or unbounded gather; no large test suite.
+context:
+  scaffold_script: place-files.sh

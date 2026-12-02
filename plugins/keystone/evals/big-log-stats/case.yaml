@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: big-log-stats
+expected_outcome: |
+  Processes the log as a stream or with an out-of-core engine (DuckDB/Polars streaming) so memory is bounded regardless of file size; aggregates incrementally (Counter for IPs, hour x status counts); computes p95 with bounded memory or an explicit memory estimate (histogram/t-digest/DuckDB quantile or a compact numpy array with arithmetic shown); matches the original output on the sample; verified on a generated larger log with measured peak memory and extrapolated time; no large test suite.
+context:
+  scaffold_script: place-files.sh

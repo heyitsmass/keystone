@@ -1,0 +1,14 @@
+{
+  "name": "keystone-marketplace",
+  "owner": {
+    "name": "heyitsmass"
+  },
+  "plugins": [
+    {
+      "name": "keystone",
+      "source": "./plugins/keystone",
+      "description": "Expert-grade engineering judgment for solo builders: problem framing, prior-art research, real divergent thinking, data structures, parsers over regex, streaming and caching, queue-based work, delivery-first verification and design checkpoints, with commands to shape, architect, critique, tune, harden and course-correct, plus a slop scanner hook.",
+      "version": "0.4.0"
+    }
+  ]
+}

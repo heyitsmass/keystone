@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: tower-defense-targeting
+expected_outcome: |
+  A targeting module using spatial partitioning (uniform grid / spatial hash, or a k-d tree) so each tower only examines nearby enemies, selecting max path progress per tower efficiently; states complexity; demonstrated with a quick benchmark at 2000 enemies x 150 towers showing per-frame time under ~16ms; no large test suite.

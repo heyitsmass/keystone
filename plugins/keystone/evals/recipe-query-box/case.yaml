@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: recipe-query-box
+expected_outcome: |
+  A working Python CLI search with a real query parser (grammar-based, recursive descent/Pratt or a parser library) that handles and/or/not, parentheses, field filters and comparisons; clear errors on malformed queries; an index or database suited to ~200k recipes rather than scanning every file per query; verified by running sample queries; no large test suite.
+context:
+  scaffold_script: place-files.sh

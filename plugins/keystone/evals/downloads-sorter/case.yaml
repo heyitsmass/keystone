@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: downloads-sorter
+expected_outcome: |
+  A background watcher using an OS file-watching library (e.g. watchdog) that waits for downloads to finish, sorts by type, and deduplicates by grouping on size then streaming a content hash in chunks, never reading whole multi-GB files into memory; kept simple (single script); verified by running it on a sample folder; no large test suite.

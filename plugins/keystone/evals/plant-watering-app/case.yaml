@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: plant-watering-app
+expected_outcome: |
+  Ships a working minimal app in this run (add plants, mark watered, see what's due) using few moving parts suited to one hobbyist (single deployable, embedded storage such as SQLite), handles the partner with a lightweight sharing approach instead of a full account system, picks a cheap reliable reminder mechanism, explains cheap hosting, and writes no large test suite.
