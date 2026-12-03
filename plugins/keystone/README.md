@@ -91,3 +91,7 @@ keystone/
         architect/ critique/ redteam/ measure/ tune/ harden/
         deepen/ grammar/ checkpoint/
 ```
+
+## License
+
+MIT — see [LICENSE](LICENSE).

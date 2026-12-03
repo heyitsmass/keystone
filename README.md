@@ -41,3 +41,7 @@ plugins/keystone/                 the plugin
 ## Evaluation
 
 The `evals/` cases are open-ended hobby-project prompts with traps (regex instead of a parser, building on broken storage, unbounded concurrency, loading huge files into memory). Run them with `claude plugin eval plugins/keystone --allow-tools Write,Edit,Bash --scaffold`. Across four review rounds against plain Claude, keystone never scored lower on any case and won clearly on parser and storage-design judgment calls.
+
+## License
+
+MIT — see [LICENSE](LICENSE).

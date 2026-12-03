@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.13"]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Compile scanner
+        run: python -m py_compile plugins/keystone/scripts/slop_scan.py
+      - name: Validate plugin manifests and skill frontmatter
+        run: python .github/scripts/check_plugin.py
+      - name: Scanner smoke test
+        run: python .github/scripts/smoke_scan.py

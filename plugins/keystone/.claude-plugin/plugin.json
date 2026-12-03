@@ -10,5 +10,12 @@
     "adr",
     "research",
     "refactoring"
-  ]
+  ],
+  "author": {
+    "name": "heyitsmass",
+    "url": "https://github.com/heyitsmass"
+  },
+  "homepage": "https://github.com/heyitsmass/keystone",
+  "repository": "https://github.com/heyitsmass/keystone",
+  "license": "MIT"
 }

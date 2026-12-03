@@ -5,7 +5,7 @@ import time
 
 import requests
 
-API_KEY = "sk_live_abcdefghijklmnopqrstuv"
+API_KEY = "fake-key-for-scanner-fixture-0001"
 counter = 0
 
 
