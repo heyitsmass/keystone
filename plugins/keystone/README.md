@@ -12,6 +12,18 @@ It assumes one person building something in their free time: no team process, fe
 /plugin install keystone --marketplace heyitsmass/keystone
 ```
 
+### OpenCode
+
+From a clone of the repo (Python 3.10+; `python` instead of `python3` on Windows):
+
+```
+python3 opencode/install.py                      # every project: ~/.config/opencode
+python3 opencode/install.py --project ~/my-app   # one project: ~/my-app/.opencode
+python3 opencode/install.py --uninstall          # remove it again (add --project if you used it)
+```
+
+It generates the OpenCode install from this folder: disciplines become skills, commands become `/keystone/<name>` (`/keystone:shape` here is `/keystone/shape` there, and `/keystone` is still the menu), and the scanner hook becomes an OpenCode plugin that appends findings to edit results. Re-run after updating the repo; `--dry-run` shows what it would change.
+
 ## Layers
 
 **Core** — `engineering-taste`: the stance, shared vocabulary (problem class, canonical primitive, stated/discovered/assumed constraints, structural alternative, deep module, seam, P0-P3), and the engineering-slop catalog.

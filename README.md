@@ -26,6 +26,25 @@ Then start a new session and run `/keystone` to see the commands.
 
 Requires `python` on PATH for the scanner hook. Turn the hook off per project with `.keystone/config.json`: `{"scan_on_edit": false}`.
 
+## OpenCode
+
+Keystone also runs in [OpenCode](https://opencode.ai). Clone the repo and run the installer (Python 3.10+, no dependencies; `python` instead of `python3` on Windows):
+
+```
+git clone https://github.com/heyitsmass/keystone
+cd keystone
+python3 opencode/install.py                      # every project: ~/.config/opencode
+python3 opencode/install.py --project ~/my-app   # one project: ~/my-app/.opencode
+```
+
+Restart OpenCode and type `/keystone`. The installer builds the OpenCode version from `plugins/keystone`, so there's one source of truth:
+
+- disciplines become OpenCode skills, loaded with the `skill` tool;
+- commands become `/keystone/<name>`, so `/keystone:shape` is `/keystone/shape` (`/keystone` is still the menu);
+- the scanner hook becomes a small OpenCode plugin that adds its findings to the result of each edit, same text as in Claude Code.
+
+Re-run it after a `git pull` to update. `--uninstall` (plus the same `--project`, if you used one) removes exactly what it installed, and `--dry-run` shows what it would do. It won't overwrite a skill or command of yours with the same name unless you pass `--force`.
+
 ## Layout
 
 ```
@@ -36,6 +55,7 @@ plugins/keystone/                 the plugin
   hooks/hooks.json                slop-scanner PostToolUse hook
   scripts/slop_scan.py            the scanner (stdlib only)
   evals/                          test cases for `claude plugin eval`
+opencode/                         OpenCode installer, generated from the plugin
 ```
 
 ## Evaluation

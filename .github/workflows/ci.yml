@@ -27,3 +27,5 @@ jobs:
         run: python .github/scripts/check_plugin.py
       - name: Scanner smoke test
         run: python .github/scripts/smoke_scan.py
+      - name: OpenCode install check (uses the runner's preinstalled node)
+        run: python .github/scripts/check_opencode.py
