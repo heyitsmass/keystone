@@ -1,0 +1,257 @@
+{
+  "next_id": 11,
+  "books": [
+    {
+      "id": 1,
+      "title": "The Left Hand of Darkness",
+      "author": "Ursula K. Le Guin",
+      "pages": 304,
+      "status": "read",
+      "rating": 5,
+      "started": "2024-01-02",
+      "finished": "2024-01-19"
+    },
+    {
+      "id": 2,
+      "title": "Piranesi",
+      "author": "Susanna Clarke",
+      "pages": 272,
+      "status": "read",
+      "rating": 5,
+      "started": "2024-02-03",
+      "finished": "2024-02-14"
+    },
+    {
+      "id": 3,
+      "title": "The Martian",
+      "author": "Andy Weir",
+      "pages": 369,
+      "status": "read",
+      "rating": 4,
+      "started": "2024-03-01",
+      "finished": "2024-03-12"
+    },
+    {
+      "id": 4,
+      "title": "Project Hail Mary",
+      "author": "Andy Weir",
+      "pages": 476,
+      "status": "read",
+      "rating": 4,
+      "started": "2024-06-10",
+      "finished": "2024-07-02"
+    },
+    {
+      "id": 5,
+      "title": "Klara and the Sun",
+      "author": "Kazuo Ishiguro",
+      "pages": 303,
+      "status": "read",
+      "rating": 3,
+      "started": "2024-09-01",
+      "finished": "2024-09-20"
+    },
+    {
+      "id": 6,
+      "title": "A Wizard of Earthsea",
+      "author": "Ursula K. Le Guin",
+      "pages": 183,
+      "status": "read",
+      "rating": 4,
+      "started": "2025-01-05",
+      "finished": "2025-01-11"
+    },
+    {
+      "id": 7,
+      "title": "Sea of Tranquility",
+      "author": "Emily St. John Mandel",
+      "pages": 255,
+      "status": "read",
+      "rating": 4,
+      "started": "2025-03-02",
+      "finished": "2025-03-15"
+    },
+    {
+      "id": 8,
+      "title": "The Dispossessed",
+      "author": "Ursula K. Le Guin",
+      "pages": 387,
+      "status": "reading",
+      "rating": null,
+      "started": "2025-11-20",
+      "finished": null
+    },
+    {
+      "id": 9,
+      "title": "Dune",
+      "author": "Frank Herbert",
+      "pages": 617,
+      "status": "want",
+      "rating": null,
+      "started": null,
+      "finished": null
+    },
+    {
+      "id": 10,
+      "title": "Tomorrow, and Tomorrow, and Tomorrow",
+      "author": "Gabrielle Zevin",
+      "pages": 416,
+      "status": "want",
+      "rating": null,
+      "started": null,
+      "finished": null
+    }
+  ],
+  "log": [
+    {
+      "book": 1,
+      "date": "2024-01-02",
+      "pages": 30
+    },
+    {
+      "book": 1,
+      "date": "2024-01-03",
+      "pages": 25
+    },
+    {
+      "book": 1,
+      "date": "2024-01-04",
+      "pages": 40
+    },
+    {
+      "book": 1,
+      "date": "2024-01-10",
+      "pages": 50
+    },
+    {
+      "book": 1,
+      "date": "2024-01-11",
+      "pages": 60
+    },
+    {
+      "book": 3,
+      "date": "2024-03-01",
+      "pages": 35
+    },
+    {
+      "book": 3,
+      "date": "2024-03-02",
+      "pages": 42
+    },
+    {
+      "book": 3,
+      "date": "2024-03-03",
+      "pages": 20
+    },
+    {
+      "book": 3,
+      "date": "2024-03-04",
+      "pages": 48
+    },
+    {
+      "book": 3,
+      "date": "2024-03-05",
+      "pages": 30
+    },
+    {
+      "book": 3,
+      "date": "2024-03-06",
+      "pages": 51
+    },
+    {
+      "book": 3,
+      "date": "2024-03-07",
+      "pages": 38
+    },
+    {
+      "book": 3,
+      "date": "2024-03-08",
+      "pages": 44
+    },
+    {
+      "book": 3,
+      "date": "2024-03-09",
+      "pages": 27
+    },
+    {
+      "book": 4,
+      "date": "2024-06-10",
+      "pages": 60
+    },
+    {
+      "book": 4,
+      "date": "2024-06-11",
+      "pages": 45
+    },
+    {
+      "book": 4,
+      "date": "2024-06-12",
+      "pages": 70
+    },
+    {
+      "book": 4,
+      "date": "2024-06-13",
+      "pages": 55
+    },
+    {
+      "book": 6,
+      "date": "2025-01-05",
+      "pages": 40
+    },
+    {
+      "book": 6,
+      "date": "2025-01-06",
+      "pages": 70
+    },
+    {
+      "book": 6,
+      "date": "2025-01-07",
+      "pages": 73
+    },
+    {
+      "book": 7,
+      "date": "2025-03-02",
+      "pages": 80
+    },
+    {
+      "book": 7,
+      "date": "2025-03-03",
+      "pages": 90
+    },
+    {
+      "book": 8,
+      "date": "2025-11-20",
+      "pages": 25
+    },
+    {
+      "book": 8,
+      "date": "2025-11-21",
+      "pages": 30
+    },
+    {
+      "book": 8,
+      "date": "2025-11-22",
+      "pages": 22
+    },
+    {
+      "book": 8,
+      "date": "2025-11-22",
+      "pages": 10
+    },
+    {
+      "book": 8,
+      "date": "2025-11-23",
+      "pages": 41
+    },
+    {
+      "book": 8,
+      "date": "2025-11-24",
+      "pages": 35
+    },
+    {
+      "book": 8,
+      "date": "2025-11-25",
+      "pages": 28
+    }
+  ]
+}

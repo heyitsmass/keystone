@@ -89,3 +89,5 @@ Each entry: the tell, why it hurts, and the fix. `[scan]` marks tells that `scri
 **F2. Buried assumptions.** Decisions made silently. *Fix:* list assumed constraints and choices in one compact block.
 
 **F3. Over-reporting.** Pages of narration around a small change. *Fix:* lead with the result; detail on request.
+
+**F4. Stopping short.** Ending with "next steps", "remaining work" or "left for later" that are parts of the request, or calling a scaffold with stubs and mock data done, when nothing only the user can supply is missing. *Hurts:* the user asked for the thing and gets a to-do list; the unfinished parts are usually the hard ones. *Fix:* keep a completion ledger, ask for true blockers early, build the rest, audit before reporting (`continuance`, `/keystone:finish`).

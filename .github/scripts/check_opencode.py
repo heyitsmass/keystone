@@ -3,7 +3,7 @@
 exercise the slop-scan plugin under node, then uninstall. Stdlib only; needs `node` on PATH.
 
 Asserts:
-  - 13 discipline skill folders with SKILL.md, 16 command files (router + 15 under keystone/);
+  - 14 discipline skill folders with SKILL.md, 17 command files (router + 16 under keystone/);
   - no `${CLAUDE_PLUGIN_ROOT}` or `/keystone:` left in any installed file;
   - the plugin file exists and passes `node --check`, and its tool.execute.after hook appends
     scanner findings for write/edit/apply_patch, ignores other tools and honors scan_on_edit=false;
@@ -22,8 +22,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 INSTALLER = ROOT / "opencode" / "install.py"
-EXPECTED_SKILLS = 13
-EXPECTED_COMMANDS = 16
+EXPECTED_SKILLS = 14
+EXPECTED_COMMANDS = 17
 FORBIDDEN = (b"${CLAUDE_PLUGIN_ROOT}", b"/keystone:")
 SAMPLE = "def f():\n    try:\n        return 1 / 0\n    except:\n        pass\n"  # bare except: rule B1
 

@@ -35,4 +35,6 @@ Not verified: <what wasn't exercised: load, real dependencies, platform X>
 Known gaps: <P2/P3 items left, with reason>
 ```
 
-If the evidence isn't there, call it a prototype.
+"Known gaps" is only for things outside the request or blocked on the user. Unbuilt parts of the request are not gaps; they are unfinished work, so build them before reporting (`continuance`).
+
+If the evidence isn't there, call it a prototype, and if the user asked for the finished thing, keep going until the evidence is there.

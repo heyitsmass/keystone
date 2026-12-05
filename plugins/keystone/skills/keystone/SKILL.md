@@ -11,7 +11,7 @@ Request: $ARGUMENTS
 
 Keystone is a suite for expert-grade engineering thinking, sized for a solo builder: deliver the core of what's wanted first, verify by running it, and lock things down with tests once the functionality is settled. It has two layers:
 
-- **Disciplines** (load automatically when relevant): `engineering-taste` (the core), `framing`, `prior-art`, `divergence`, `interrogation`, `production-bar`, `decision-records`, `algorithmic-design`, `performance-engineering`, `language-engineering`, `course-correction`, `workload-orchestration`, `data-efficiency`.
+- **Disciplines** (load automatically when relevant): `engineering-taste` (the core), `framing`, `prior-art`, `divergence`, `interrogation`, `production-bar`, `decision-records`, `algorithmic-design`, `performance-engineering`, `language-engineering`, `course-correction`, `workload-orchestration`, `data-efficiency`, `continuance`.
 - **Commands** (you run them): listed below. Each command orchestrates disciplines; disciplines never call commands.
 
 All commands read `ENGINEERING.md`, `docs/decisions.md` and `docs/design/` when present.
@@ -34,19 +34,21 @@ All commands read `ENGINEERING.md`, `docs/decisions.md` and `docs/design/` when 
 | Improve | `/keystone:deepen <target>` | Structural refactor: replace hand-rolled code with libraries, introduce seams and deep modules. |
 | Improve | `/keystone:tune <target> [goal]` | Profile-driven optimization: data structures, toolchain (LTO/PGO/AOT), runtime, memory, concurrency, each verified by benchmark. |
 | Build | `/keystone:grammar <language>` | Grammar-first parser for a format, query language or DSL: EBNF/PEG, AST, spans, error recovery, fuzz tests. |
+| Build | `/keystone:finish [target]` | Takes half-built work to done: reconstructs the goal, inventories what works by running it, builds every stubbed or missing piece end to end. |
 | Steer | `/keystone:checkpoint [area]` | Mid-project design-fitness review: evidence of strain, root cause, continue/refactor/re-architect options for you to choose. |
 
 Narrow targets give better results: a module or directory beats "the whole repo".
 
 ## Typical flows
 
-- **New project**: `init` → `shape` → `architect` → build and iterate (run it, adjust) → `checkpoint` if it starts fighting you → `harden` once you like how it works.
+- **New project**: `init` → `shape` → `architect` → build and iterate (run it, adjust) → `checkpoint` if it starts fighting you → `finish` until everything asked for works → `harden` once you like how it works.
 - **Existing module you don't trust**: `critique` → `redteam` → `deepen` or `harden` → `measure`.
 - **Stuck or stale design**: `diverge` → `decide`.
 - **Someone else's plan**: `grill` → `decide`.
 - **Slow code**: `measure` → `tune` (→ `checkpoint` if the architecture is the limit).
 - **Fragile regex/split parsing**: `grammar`.
 - **Project feels like it's fighting you**: `checkpoint` → `decide` → `deepen`.
+- **Half-built project, or an agent stopped early with a "next steps" list**: `finish` → `harden`.
 
 ## Routing
 

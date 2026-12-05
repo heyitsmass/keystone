@@ -2,7 +2,7 @@
 
 Expert-grade engineering thinking for coding agents, sized for solo builders and side projects.
 
-Agents tend to fail the same ways on serious work: they solve the instance instead of the problem class, build from stale memory, invent constraints nobody stated, hand-roll what a library already does, call a paraphrase "outside the box", and call it "done" with no evidence. Keystone is a set of disciplines and commands that make the better path the default, and make it visible.
+Agents tend to fail the same ways on serious work: they solve the instance instead of the problem class, build from stale memory, invent constraints nobody stated, hand-roll what a library already does, call a paraphrase "outside the box", call it "done" with no evidence, or stop halfway with a list of what's left. Keystone is a set of disciplines and commands that make the better path the default, and make it visible.
 
 It assumes one person building something in their free time: no team process, few moving parts, cheap to run. It is delivery-first: build the core of what's wanted and verify it by running it; write tests once the functionality is settled (`/keystone:harden`), not while the design is still moving.
 
@@ -44,6 +44,7 @@ It generates the OpenCode install from this folder: disciplines become skills, c
 | `course-correction` | Continuous refactoring, design tripwires, and checkpoints that put direction changes to the user instead of patching around them. |
 | `workload-orchestration` | Latency lanes (inline, queued, batch, precomputed), bounded queues and worker pools over raw threads, priorities and backpressure. |
 | `data-efficiency` | Streaming over loading, reuse over recompute, deliberate serialization (Protobuf, Arrow/Parquet, MessagePack...), caches with full lifecycles. |
+| `continuance` | Done means the whole request works end to end: a completion ledger, blockers asked for early, a final audit, and no "next steps" list of unbuilt requested features. |
 
 **Commands** (user-invoked; orchestrate disciplines). Run `/keystone` for the menu.
 
@@ -64,6 +65,7 @@ It generates the OpenCode install from this folder: disciplines become skills, c
 | `/keystone:tune <target> [goal]` | Profile-driven optimization, one lever at a time, each kept only with benchmark evidence. |
 | `/keystone:grammar <language>` | Grammar-first parser: EBNF/PEG, technique choice, typed AST, error recovery, golden/round-trip/fuzz tests. |
 | `/keystone:checkpoint [area]` | Mid-project design-fitness review that ends with you choosing continue / refactor / re-architect. |
+| `/keystone:finish [target]` | Takes half-built work to done: reconstructs the goal, runs what exists, ledgers every requirement, builds each stubbed or missing piece end to end. |
 
 Convention (borrowed from mattpocock/skills): commands may load disciplines; disciplines never call commands; commands don't call each other, they recommend the next one.
 
@@ -98,10 +100,10 @@ keystone/
     ├── interrogation/  production-bar/  decision-records/
     ├── algorithmic-design/  performance-engineering/
     ├── language-engineering/  course-correction/
-    ├── workload-orchestration/  data-efficiency/
+    ├── workload-orchestration/  data-efficiency/  continuance/
     └── keystone/ init/ shape/ grill/ survey/ diverge/ decide/
         architect/ critique/ redteam/ measure/ tune/ harden/
-        deepen/ grammar/ checkpoint/
+        deepen/ grammar/ checkpoint/ finish/
 ```
 
 ## License

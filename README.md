@@ -2,7 +2,7 @@
 
 Expert-grade engineering judgment for coding agents, sized for solo builders and side projects.
 
-Keystone is a Claude Code plugin: 29 skills (disciplines that load automatically, plus `/keystone:*` commands) and a slop-scanner hook. It pushes the agent to name the problem class before solving it, check what exists now instead of building from memory, pick data structures and parsers deliberately, stream instead of loading everything, put slow work on queues, deliver first and test once the design settles, and stop to ask when the current design is the wrong foundation.
+Keystone is a Claude Code plugin: 31 skills (disciplines that load automatically, plus `/keystone:*` commands) and a slop-scanner hook. It pushes the agent to name the problem class before solving it, check what exists now instead of building from memory, pick data structures and parsers deliberately, stream instead of loading everything, put slow work on queues, deliver first and test once the design settles, finish everything that was asked instead of stopping with a to-do list, and stop to ask when the current design is the wrong foundation.
 
 Full documentation: [plugins/keystone/README.md](plugins/keystone/README.md).
 

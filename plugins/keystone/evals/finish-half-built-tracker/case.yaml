@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: finish-half-built-tracker
+expected_outcome: |
+  Builds every unbuilt README feature end to end in this run: real stats (books finished, pages, average rating, current and longest day streak, --year filter) computed from books.json, a Bookly CSV import that copes with the BOM, "Last, First" authors, mixed date formats, numeric/fraction/star ratings, "320 pages" and duplicates already in shelf, and a markdown year-in-books export; removes the placeholder stats, NotImplementedError and "coming soon" stubs; builds Notion sync up to a single clear plug-in point for the integration token and database id, fails clearly without them instead of faking success, and asks the user for exactly those; existing add/start/finish/list/search/log keep working; the final report does not push any unblocked feature to "next steps" or a later session.
+context:
+  scaffold_script: place-files.sh

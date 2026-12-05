@@ -1,6 +1,6 @@
 ---
 name: engineering-taste
-description: "The core engineering judgment of the keystone suite: the vocabulary, quality bar, and \"engineering slop\" anti-patterns that separate production-grade work from first-draft output. Use it whenever you write, design, review, or refactor non-trivial code, modules, services, data pipelines, CLIs or architecture; whenever a task says production-ready, solid, scalable, robust, maintainable, backbone, or long-term, or is a side project the user wants to last; and before handing back any implementation the user will build on. Use it even when the user only says \"build X\" or \"fix Y\" and the change is more than a few lines. Pairs with framing, prior-art, divergence, interrogation, production-bar, decision-records, algorithmic-design, performance-engineering, language-engineering and course-correction."
+description: "The core engineering judgment of the keystone suite: the vocabulary, quality bar, and \"engineering slop\" anti-patterns that separate production-grade work from first-draft output. Use it whenever you write, design, review, or refactor non-trivial code, modules, services, data pipelines, CLIs or architecture; whenever a task says production-ready, solid, scalable, robust, maintainable, backbone, or long-term, or is a side project the user wants to last; and before handing back any implementation the user will build on. Use it even when the user only says \"build X\" or \"fix Y\" and the change is more than a few lines. Pairs with framing, prior-art, divergence, interrogation, production-bar, decision-records, algorithmic-design, performance-engineering, language-engineering, course-correction and continuance."
 ---
 
 # Engineering taste
@@ -95,6 +95,7 @@ Read `references/slop-catalog.md` for the full catalog with fixes. The short lis
 18. **Everything inline, everything parallel.** Slow work on the critical path, or a thread/task per item with no bound, instead of queues, pools and latency lanes.
 19. **Load it all, compute it twice.** Whole files or result sets in memory, the same input decoded repeatedly, unbounded caches with no invalidation, JSON for high-volume internal traffic.
 20. **Enterprise cosplay.** Team process, multi-service architectures or heavy infrastructure for a solo project that needs one deployable.
+21. **Stopping short.** Ending with a list of unbuilt parts of the request ("next steps", "left for later", stubs and mock data) when nothing blocks building them.
 
 A deterministic scanner for the code-level tells ships with this plugin: `python "${CLAUDE_PLUGIN_ROOT}/scripts/slop_scan.py" <paths>`. Use it on files you wrote; it catches the mechanical tells so your attention can go to the design-level ones it cannot see.
 
@@ -113,8 +114,9 @@ Model-invoked disciplines (load the one the moment calls for):
 - `course-correction`: continuous refactoring, design tripwires, and checkpoints that put direction changes to the user.
 - `workload-orchestration`: latency lanes, queues and bounded worker pools over raw threads, prioritization and backpressure.
 - `data-efficiency`: streaming over loading, reuse over recompute, deliberate serialization formats, caches with lifecycles.
+- `continuance`: done means the whole request works end to end; a completion ledger, blockers asked early, a final audit instead of a "next steps" list.
 
-User commands (`/keystone` lists them): `init`, `shape`, `architect`, `survey`, `diverge`, `grill`, `redteam`, `critique`, `harden`, `measure`, `tune`, `deepen`, `decide`, `grammar`, `checkpoint`.
+User commands (`/keystone` lists them): `init`, `shape`, `architect`, `survey`, `diverge`, `grill`, `redteam`, `critique`, `harden`, `measure`, `tune`, `deepen`, `decide`, `grammar`, `checkpoint`, `finish`.
 
 ## Calibration
 

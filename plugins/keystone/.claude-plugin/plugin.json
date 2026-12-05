@@ -1,7 +1,7 @@
 {
   "name": "keystone",
-  "version": "0.4.0",
-  "description": "Expert-grade engineering judgment for solo builders: problem framing, prior-art research, real divergent thinking, data structures, parsers over regex, streaming and caching, queue-based work, delivery-first verification and design checkpoints, with commands to shape, architect, critique, tune, harden and course-correct, plus a slop scanner hook.",
+  "version": "0.5.0",
+  "description": "Expert-grade engineering judgment for solo builders: problem framing, prior-art research, real divergent thinking, data structures, parsers over regex, streaming and caching, queue-based work, delivery-first verification and design checkpoints, with commands to shape, architect, critique, tune, finish, harden and course-correct, plus a slop scanner hook.",
   "keywords": [
     "architecture",
     "design",

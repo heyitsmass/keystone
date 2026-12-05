@@ -7,7 +7,7 @@
   python opencode/install.py --dry-run ...    # print the actions, change nothing
 
 What lands where, under the target directory:
-  skills/<name>/                   the 13 disciplines (SKILL.md + references/), loaded with the `skill` tool
+  skills/<name>/                   the 14 disciplines (SKILL.md + references/), loaded with the `skill` tool
   commands/keystone.md             /keystone, the router
   commands/keystone/<name>.md      /keystone/<name> (/keystone:<name> in Claude Code)
   keystone/scripts/slop_scan.py    the scanner
