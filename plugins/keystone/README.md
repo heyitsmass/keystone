@@ -30,7 +30,7 @@ python3 opencode/install.py --project ~/my-app   # one project: ~/my-app/.openco
 python3 opencode/install.py --uninstall          # remove it again (add --project if you used it)
 ```
 
-It generates the OpenCode install from this folder: disciplines become skills, commands become `/keystone/<name>` (`/keystone:shape` here is `/keystone/shape` there, and `/keystone` is still the menu), the scanner hook becomes an OpenCode plugin that appends findings to edit results, the ledger gate a plugin that re-prompts an idle session while its ledger has open rows, and the session guards a plugin (see below). Re-run after updating the repo; `--dry-run` shows what it would change.
+It generates the OpenCode install from this folder: disciplines become skills, commands become `/keystone/<name>` (`/keystone:shape` here is `/keystone/shape` there, and `/keystone` is still the menu), the scanner hook becomes an OpenCode plugin that appends findings to edit results, the ledger gate a plugin that re-prompts an idle session while its ledger has open rows, and the session guards a plugin (see below). Re-run after updating the repo; `--dry-run` shows what it would change. OpenCode 1.x and 2.x are both supported: the installer picks the matching plugins from `opencode --version` (`--opencode-version 1|2` overrides).
 
 ## Layers
 
@@ -96,7 +96,7 @@ python scripts/slop_scan.py src/ [--format json] [--min-severity P1] [--strict]
 
 ## Ledger gate
 
-`scripts/ledger_gate.py` is a `Stop` hook. While `.keystone/ledger.md`, the completion ledger the `continuance` discipline keeps, has open rows, it won't let the agent end its turn: it lists the open rows and says how a row may be closed (done with evidence, blocked on a `needs:` only you can supply, or out of scope because you said so). It only activates when that file exists and was written during the current session (a ledger left over from an earlier request doesn't count), stays out of plan mode and of turns waiting on background subagents, and gives up after three blocked stops with the ledger unchanged, so it can't trap a session. Its bookkeeping goes in `.keystone/ledger-gate.json`, which it adds to `.keystone/.gitignore`. Turn it off per project with `.keystone/config.json`: `{"ledger_gate": false}`. In OpenCode a plugin runs the same script when a session goes idle and sends the reason back as the next prompt (not under one-shot `opencode run`, which exits first).
+`scripts/ledger_gate.py` is a `Stop` hook. While `.keystone/ledger.md`, the completion ledger the `continuance` discipline keeps, has open rows, it won't let the agent end its turn: it lists the open rows and says how a row may be closed (done with evidence, blocked on a `needs:` only you can supply, or out of scope because you said so). It only activates when that file exists and was written during the current session (a ledger left over from an earlier request doesn't count), stays out of plan mode and of turns waiting on background subagents, and gives up after three blocked stops with the ledger unchanged, so it can't trap a session. Its bookkeeping goes in `.keystone/ledger-gate.json`, which it adds to `.keystone/.gitignore`. Turn it off per project with `.keystone/config.json`: `{"ledger_gate": false}`. In OpenCode a plugin runs the same script when a session goes idle and sends the reason back as the next prompt (not under OpenCode 1.x's one-shot `opencode run`, which exits first).
 
 ## Session guards
 
