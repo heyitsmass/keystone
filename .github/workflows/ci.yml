@@ -33,3 +33,7 @@ jobs:
         run: python .github/scripts/smoke_guards.py
       - name: OpenCode install check (uses the runner's preinstalled node)
         run: python .github/scripts/check_opencode.py
+      - name: Lint the web installer
+        run: shellcheck install.sh
+      - name: Web installer check (install.sh against this checkout)
+        run: python .github/scripts/check_install_sh.py

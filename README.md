@@ -40,7 +40,18 @@ Settings in `.keystone/config.json`, with their defaults: `"ledger_reminder": tr
 
 ## OpenCode
 
-Keystone also runs in [OpenCode](https://opencode.ai). Clone the repo and run the installer (Python 3.10+, no dependencies; `python` instead of `python3` on Windows):
+Keystone also runs in [OpenCode](https://opencode.ai). On Linux and macOS, install it with one line (needs Python 3.10+, curl or wget, and tar; no git):
+
+```
+curl -fsSL https://raw.githubusercontent.com/heyitsmass/keystone/main/install.sh | bash                           # every project: ~/.config/opencode
+curl -fsSL https://raw.githubusercontent.com/heyitsmass/keystone/main/install.sh | bash -s -- --project ~/my-app   # one project: ~/my-app/.opencode
+curl -fsSL https://raw.githubusercontent.com/heyitsmass/keystone/main/install.sh | bash -s -- --uninstall         # remove it (add --project if you used it)
+curl -fsSL https://raw.githubusercontent.com/heyitsmass/keystone/main/install.sh | KEYSTONE_REF=COMMIT_SHA bash   # pin a tag, branch or commit
+```
+
+It downloads the repo into a temp folder, runs `opencode/install.py` with your arguments (so `--dry-run` and `--force` below work too) and deletes the download. Re-run the same line to update.
+
+Or, on any OS including Windows, clone the repo and run the installer (Python 3.10+, no dependencies; `python` instead of `python3` on Windows):
 
 ```
 git clone https://github.com/heyitsmass/keystone
@@ -57,7 +68,7 @@ Restart OpenCode and type `/keystone`. The installer builds the OpenCode version
 - the ledger gate becomes a plugin that, when a session goes idle with open ledger rows, sends the same reason back as the next prompt (in the TUI or server; one-shot `opencode run` exits before it could);
 - the session guards become a plugin that adds the loop-guard and context notes to tool results, and on compaction puts the open ledger rows into OpenCode's compaction prompt and the reminder on the next tool result (OpenCode has no resume event, so there's no resume reminder).
 
-Re-run it after a `git pull` to update. `--uninstall` (plus the same `--project`, if you used one) removes exactly what it installed, and `--dry-run` shows what it would do. It won't overwrite a skill or command of yours with the same name unless you pass `--force`.
+With a clone, re-run it after a `git pull` to update. `--uninstall` (plus the same `--project`, if you used one) removes exactly what it installed, and `--dry-run` shows what it would do. It won't overwrite a skill or command of yours with the same name unless you pass `--force`.
 
 ## Layout
 
@@ -70,6 +81,7 @@ plugins/keystone/                 the plugin
   scripts/                        slop_scan.py, ledger_gate.py and keystone_hook.py (stdlib only)
   evals/                          test cases for `claude plugin eval`
 opencode/                         OpenCode installer, generated from the plugin
+install.sh                        one-line OpenCode installer for Linux/macOS (runs opencode/install.py)
 ```
 
 ## Evaluation
