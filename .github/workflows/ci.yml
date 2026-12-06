@@ -21,11 +21,13 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python-version }}
-      - name: Compile scanner
-        run: python -m py_compile plugins/keystone/scripts/slop_scan.py
+      - name: Compile hook scripts
+        run: python -m py_compile plugins/keystone/scripts/slop_scan.py plugins/keystone/scripts/ledger_gate.py
       - name: Validate plugin manifests and skill frontmatter
         run: python .github/scripts/check_plugin.py
       - name: Scanner smoke test
         run: python .github/scripts/smoke_scan.py
+      - name: Ledger gate smoke test
+        run: python .github/scripts/smoke_ledger.py
       - name: OpenCode install check (uses the runner's preinstalled node)
         run: python .github/scripts/check_opencode.py

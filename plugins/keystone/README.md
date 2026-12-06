@@ -22,7 +22,7 @@ python3 opencode/install.py --project ~/my-app   # one project: ~/my-app/.openco
 python3 opencode/install.py --uninstall          # remove it again (add --project if you used it)
 ```
 
-It generates the OpenCode install from this folder: disciplines become skills, commands become `/keystone/<name>` (`/keystone:shape` here is `/keystone/shape` there, and `/keystone` is still the menu), and the scanner hook becomes an OpenCode plugin that appends findings to edit results. Re-run after updating the repo; `--dry-run` shows what it would change.
+It generates the OpenCode install from this folder: disciplines become skills, commands become `/keystone/<name>` (`/keystone:shape` here is `/keystone/shape` there, and `/keystone` is still the menu), the scanner hook becomes an OpenCode plugin that appends findings to edit results, and the ledger gate a plugin that re-prompts an idle session while its ledger has open rows. Re-run after updating the repo; `--dry-run` shows what it would change.
 
 ## Layers
 
@@ -44,7 +44,7 @@ It generates the OpenCode install from this folder: disciplines become skills, c
 | `course-correction` | Continuous refactoring, design tripwires, and checkpoints that put direction changes to the user instead of patching around them. |
 | `workload-orchestration` | Latency lanes (inline, queued, batch, precomputed), bounded queues and worker pools over raw threads, priorities and backpressure. |
 | `data-efficiency` | Streaming over loading, reuse over recompute, deliberate serialization (Protobuf, Arrow/Parquet, MessagePack...), caches with full lifecycles. |
-| `continuance` | Done means the whole request works end to end: a completion ledger, blockers asked for early, a final audit, and no "next steps" list of unbuilt requested features. |
+| `continuance` | Done means the whole request works end to end: a completion ledger in `.keystone/ledger.md`, a strict test for "blocked", blockers asked for early, scaling out to subagents instead of stopping, a final audit, and no "next steps" or "known gaps" list of unbuilt requested features. |
 
 **Commands** (user-invoked; orchestrate disciplines). Run `/keystone` for the menu.
 
@@ -86,7 +86,11 @@ python scripts/slop_scan.py src/ [--format json] [--min-severity P1] [--strict]
 - Suppress an intended line with a `keystone: ignore` comment.
 - It is heuristic. Design-level slop (wrong problem class, missing alternatives, stale research) is the disciplines' job.
 
-Requires `python` on PATH for the scanner and hook.
+## Ledger gate
+
+`scripts/ledger_gate.py` is a `Stop` hook. While `.keystone/ledger.md`, the completion ledger the `continuance` discipline keeps, has open rows, it won't let the agent end its turn: it lists the open rows and says how a row may be closed (done with evidence, blocked on a `needs:` only you can supply, or out of scope because you said so). It only activates when that file exists and was written during the current session (a ledger left over from an earlier request doesn't count), stays out of plan mode and of turns waiting on background subagents, and gives up after three blocked stops with the ledger unchanged, so it can't trap a session. Its bookkeeping goes in `.keystone/ledger-gate.json`, which it adds to `.keystone/.gitignore`. Turn it off per project with `.keystone/config.json`: `{"ledger_gate": false}`. In OpenCode a plugin runs the same script when a session goes idle and sends the reason back as the next prompt (not under one-shot `opencode run`, which exits first).
+
+Requires `python` on PATH for the scanner, the gate and their hooks.
 
 ## Layout
 
@@ -94,7 +98,7 @@ Requires `python` on PATH for the scanner and hook.
 keystone/
 ├── .claude-plugin/plugin.json
 ├── hooks/hooks.json
-├── scripts/slop_scan.py, fixtures/
+├── scripts/slop_scan.py, ledger_gate.py, fixtures/
 └── skills/
     ├── engineering-taste/  framing/  prior-art/  divergence/
     ├── interrogation/  production-bar/  decision-records/
