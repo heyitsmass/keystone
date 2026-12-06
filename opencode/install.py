@@ -29,6 +29,7 @@ import argparse
 import json
 import os
 import re
+import shutil
 import sys
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
@@ -258,6 +259,10 @@ def write_manifest(target: Path, files: list[str], dirs: list[str], version: str
 def remove_empty_dirs(target: Path, dirs: set[str], dry: bool, log) -> None:
     for rel in sorted(dirs, key=lambda d: len(PurePosixPath(d).parts), reverse=True):
         path = target / rel if rel else target
+        # Python writes __pycache__ next to the installed scripts when they import each other; it's ours to remove.
+        cache = path / "__pycache__"
+        if cache.is_dir() and not dry:
+            shutil.rmtree(cache, ignore_errors=True)
         if path.is_dir() and not any(path.iterdir()):
             log(f"rmdir  {rel or '.'}")
             if not dry:
