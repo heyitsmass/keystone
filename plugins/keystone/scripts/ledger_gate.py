@@ -222,18 +222,19 @@ def save_state(keystone_dir: Path, state: dict) -> None:
         pass  # read-only project: the gate still works, only the loop guard loses its memory
 
 
-def ignore_state_file(keystone_dir: Path) -> None:
-    """Keep the gate's bookkeeping out of git; ledger.md and config.json stay committable.
-    Creates .keystone/.gitignore if missing, otherwise only appends the line when it's absent."""
+def ignore_state_file(keystone_dir: Path, name: str = STATE_NAME) -> None:
+    """Keep keystone's bookkeeping (this gate's and keystone_hook.py's) out of git; ledger.md and
+    config.json stay committable. Creates .keystone/.gitignore if missing, otherwise only appends
+    the line when it's absent."""
     path = keystone_dir / ".gitignore"
     if not path.exists():
-        path.write_text(STATE_NAME + "\n", encoding="utf-8", newline="\n")
+        path.write_text(name + "\n", encoding="utf-8", newline="\n")
         return
     text = path.read_text(encoding="utf-8", errors="replace")
-    if any(line.strip() in (STATE_NAME, "/" + STATE_NAME) for line in text.splitlines()):
+    if any(line.strip() in (name, "/" + name) for line in text.splitlines()):
         return
     with path.open("a", encoding="utf-8", newline="\n") as f:
-        f.write(("\n" if text and not text.endswith("\n") else "") + STATE_NAME + "\n")
+        f.write(("\n" if text and not text.endswith("\n") else "") + name + "\n")
 
 
 def file_birth_time(path: Path) -> float | None:

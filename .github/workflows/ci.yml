@@ -22,12 +22,14 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - name: Compile hook scripts
-        run: python -m py_compile plugins/keystone/scripts/slop_scan.py plugins/keystone/scripts/ledger_gate.py
+        run: python -m py_compile plugins/keystone/scripts/slop_scan.py plugins/keystone/scripts/ledger_gate.py plugins/keystone/scripts/keystone_hook.py
       - name: Validate plugin manifests and skill frontmatter
         run: python .github/scripts/check_plugin.py
       - name: Scanner smoke test
         run: python .github/scripts/smoke_scan.py
       - name: Ledger gate smoke test
         run: python .github/scripts/smoke_ledger.py
+      - name: Session guards smoke test
+        run: python .github/scripts/smoke_guards.py
       - name: OpenCode install check (uses the runner's preinstalled node)
         run: python .github/scripts/check_opencode.py

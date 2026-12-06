@@ -216,36 +216,43 @@ def format_text(findings: list[Finding]) -> str:
     return "\n".join(lines) + f"\n\n{len(findings)} findings ({summary}). Heuristic: confirm each before acting. Catalog: engineering-taste/references/slop-catalog.md"
 
 
+def hook_message(event: dict) -> str | None:
+    """The findings in the file a PostToolUse event just wrote or edited, as the text fed back to
+    the model, or None. Used by --hook and by keystone_hook.py, which runs it in its own process."""
+    cwd = Path(event.get("cwd") or os.getcwd())
+    cfg = cwd / ".keystone" / "config.json"
+    if cfg.is_file():
+        try:
+            if json.loads(cfg.read_text(encoding="utf-8")).get("scan_on_edit") is False:
+                return None
+        except (json.JSONDecodeError, OSError):  # keystone: ignore (corrupt config: keep scanning)
+            pass
+    tool_input = event.get("tool_input") or {}
+    target = tool_input.get("file_path") or tool_input.get("notebook_path")
+    if not target:
+        return None
+    path = Path(target)
+    if not path.is_absolute():
+        path = cwd / path
+    findings = [f for f in scan_file(path) if SEV_ORDER[f.severity] <= SEV_ORDER["P2"]]
+    if not findings:
+        return None
+    shown = findings[:10]
+    more = f"\n(+{len(findings) - 10} more; run slop_scan.py on the file)" if len(findings) > 10 else ""
+    return "keystone slop scan on the file you just edited (heuristic; fix real issues, or mark intended lines with `keystone: ignore`):\n" + "\n".join(
+        f"- line {f.line} [{f.severity} {f.rule}] {f.message}" for f in shown
+    ) + more
+
+
 def hook_mode() -> int:
     """PostToolUse hook: scan the file just written/edited, feed findings back to the model."""
     try:
         event = json.load(sys.stdin)
     except (json.JSONDecodeError, ValueError):
         return 0
-    cwd = Path(event.get("cwd") or os.getcwd())
-    cfg = cwd / ".keystone" / "config.json"
-    if cfg.is_file():
-        try:
-            if json.loads(cfg.read_text(encoding="utf-8")).get("scan_on_edit") is False:
-                return 0
-        except (json.JSONDecodeError, OSError):  # keystone: ignore (corrupt config: keep scanning)
-            pass
-    tool_input = event.get("tool_input") or {}
-    target = tool_input.get("file_path") or tool_input.get("notebook_path")
-    if not target:
-        return 0
-    path = Path(target)
-    if not path.is_absolute():
-        path = cwd / path
-    findings = [f for f in scan_file(path) if SEV_ORDER[f.severity] <= SEV_ORDER["P2"]]
-    if not findings:
-        return 0
-    shown = findings[:10]
-    more = f"\n(+{len(findings) - 10} more; run slop_scan.py on the file)" if len(findings) > 10 else ""
-    msg = "keystone slop scan on the file you just edited (heuristic; fix real issues, or mark intended lines with `keystone: ignore`):\n" + "\n".join(
-        f"- line {f.line} [{f.severity} {f.rule}] {f.message}" for f in shown
-    ) + more
-    print(json.dumps({"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": msg}}))
+    msg = hook_message(event)
+    if msg:
+        print(json.dumps({"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": msg}}))
     return 0
 
 

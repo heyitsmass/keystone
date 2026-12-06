@@ -87,7 +87,7 @@ For a true blocker:
 
 - **Keep going.** Don't stop at a natural pause to ask "shall I continue?" when the request already says to build it. Ask only for blockers and real design decisions.
 - **Capacity is not a blocker.** When the remaining work is more than fits comfortably in this context or turn, split the open rows into self-contained briefs (the requirement, the files involved, how to verify it) and hand them to subagents or parallel workers where the environment has them: the Agent tool in Claude Code, the task/subagent tool in OpenCode. Otherwise keep going sequentially. Review what comes back against the ledger by running it, update the rows, and loop until the ledger is empty.
-- **Compaction is not a stopping point.** The ledger file carries the state across it. Long runs, hours if need be, are expected when the user asked for completeness.
+- **Compaction is not a stopping point.** The ledger file carries the state across it, and after compaction or a resume keystone re-injects the request and the open rows. Long runs, hours if need be, are expected when the user asked for completeness. keystone's note that the context is filling up is a reminder not to rush, not a cue to wrap up.
 - **On resuming**, read `.keystone/ledger.md` and the code, run what exists, then continue with the next open row.
 
 ## 6. Final audit before saying done
@@ -110,6 +110,7 @@ For a true blocker:
 
 - **Complete functionality, not exhaustive tests.** Done means the features work end to end, verified by running them. Test suites still come once the design settles (`engineering-taste`, "Deliver first"; `/keystone:harden`).
 - **Checkpoints pause only the dependent part.** A `course-correction` checkpoint is a legitimate stop for the part that depends on the open decision. Everything independent still gets built in the same turn.
+- **Repeated identical failures mean a root cause, not another retry.** When keystone says a command has failed the same way three times, stop trying variations and find out why; if the fix needs a design change, that's a checkpoint.
 - **Scope discipline still applies.** Complete means the request, not more. Don't add unrequested features, settings or abstractions to look thorough.
 
 ## Don't

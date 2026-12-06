@@ -22,7 +22,7 @@ python3 opencode/install.py --project ~/my-app   # one project: ~/my-app/.openco
 python3 opencode/install.py --uninstall          # remove it again (add --project if you used it)
 ```
 
-It generates the OpenCode install from this folder: disciplines become skills, commands become `/keystone/<name>` (`/keystone:shape` here is `/keystone/shape` there, and `/keystone` is still the menu), the scanner hook becomes an OpenCode plugin that appends findings to edit results, and the ledger gate a plugin that re-prompts an idle session while its ledger has open rows. Re-run after updating the repo; `--dry-run` shows what it would change.
+It generates the OpenCode install from this folder: disciplines become skills, commands become `/keystone/<name>` (`/keystone:shape` here is `/keystone/shape` there, and `/keystone` is still the menu), the scanner hook becomes an OpenCode plugin that appends findings to edit results, the ledger gate a plugin that re-prompts an idle session while its ledger has open rows, and the session guards a plugin (see below). Re-run after updating the repo; `--dry-run` shows what it would change.
 
 ## Layers
 
@@ -81,7 +81,7 @@ Commands read, in order of authority: what the user says, `ENGINEERING.md` (from
 python scripts/slop_scan.py src/ [--format json] [--min-severity P1] [--strict]
 ```
 
-- Runs automatically as a `PostToolUse` hook on Write/Edit and feeds findings (P0-P2, max 10) back to the agent. Disable per project with `.keystone/config.json`: `{"scan_on_edit": false}`.
+- Runs automatically after Write/Edit (inside the `PostToolUse` hook, `scripts/keystone_hook.py`; `slop_scan.py --hook` still works standalone) and feeds findings (P0-P2, max 10) back to the agent. Disable per project with `.keystone/config.json`: `{"scan_on_edit": false}`.
 - `--strict` exits 1 on P0/P1 for CI.
 - Suppress an intended line with a `keystone: ignore` comment.
 - It is heuristic. Design-level slop (wrong problem class, missing alternatives, stale research) is the disciplines' job.
@@ -90,7 +90,30 @@ python scripts/slop_scan.py src/ [--format json] [--min-severity P1] [--strict]
 
 `scripts/ledger_gate.py` is a `Stop` hook. While `.keystone/ledger.md`, the completion ledger the `continuance` discipline keeps, has open rows, it won't let the agent end its turn: it lists the open rows and says how a row may be closed (done with evidence, blocked on a `needs:` only you can supply, or out of scope because you said so). It only activates when that file exists and was written during the current session (a ledger left over from an earlier request doesn't count), stays out of plan mode and of turns waiting on background subagents, and gives up after three blocked stops with the ledger unchanged, so it can't trap a session. Its bookkeeping goes in `.keystone/ledger-gate.json`, which it adds to `.keystone/.gitignore`. Turn it off per project with `.keystone/config.json`: `{"ledger_gate": false}`. In OpenCode a plugin runs the same script when a session goes idle and sends the reason back as the next prompt (not under one-shot `opencode run`, which exits first).
 
-Requires `python` on PATH for the scanner, the gate and their hooks.
+## Session guards
+
+`scripts/keystone_hook.py` handles `SessionStart`, `PostToolUse` and `PostToolUseFailure` in one Python process per event (it also runs the slop scan for edits, so a tool call never starts more than one interpreter). It adds short notes to the agent's context:
+
+| Guard | When | What the agent is told |
+|---|---|---|
+| Ledger reminder | `SessionStart` after compaction or a resume, when `.keystone/ledger.md` has open rows (the gate's rule, however old the ledger is: it's the same work continuing). On a fresh start only when the ledger changed within `ledger_reminder_hours`. | The request line and up to 15 open rows, and to keep building until every row is done or truly blocked (the `continuance` skill), handing large remaining work to subagents rather than stopping. |
+| Context reminder | Once per session when the context passes `context_reminder_pct` of the window, and again after each compaction. Measured from the newest assistant message's token usage in the transcript (only its last 256 KB is read). | Context is at ~N%; don't rush or wrap up because of it; when the ledger has open rows, that compaction keeps the ledger and the open rows get re-injected; hand big remaining work to subagents. |
+| Loop guard | The same whitespace-collapsed Bash command failing with the same error 3 times (the last 2 KB of output, with digits, hex, timestamps and paths normalized), or the same failure following 3 rounds of edits to one file. Once per error; a success of the command resets its count. | Stop retrying variations, find the root cause, and run a course-correction checkpoint if the fix needs a design change (or keep building what doesn't depend on it). |
+
+Settings in `.keystone/config.json` (defaults):
+
+| Key | Default | |
+|---|---|---|
+| `ledger_reminder` | `true` | `false` turns the ledger reminder off. |
+| `ledger_reminder_hours` | `24` | How recent a ledger must be to be mentioned when a new session starts. |
+| `context_reminder` | `true` | `false` turns the context reminder off. |
+| `context_reminder_pct` | `70` | Threshold, in percent of the window. |
+| `context_limit` | from the model | Window size in tokens. Otherwise `KEYSTONE_CONTEXT_LIMIT` from the environment, otherwise from the model id: 1,000,000 for `[1m]` ids and the 1M models (Opus and Sonnet 4.6 and later, Haiku 5 and later, Fable, Mythos), 200,000 for the rest, and 1,000,000 whenever more than 200,000 is already in use. |
+| `loop_guard` | `true` | `false` turns the loop guard off. |
+
+Their bookkeeping (per session; the newest 20 sessions, with 50 failure records each) goes in `.keystone/hook-state.json`, listed in `.keystone/.gitignore`, when the project already has a `.keystone/` folder. Otherwise it goes in a per-user cache folder, one file per project keyed by a hash of the project root: `%LOCALAPPDATA%\keystone` on Windows, `~/Library/Caches/keystone` on macOS, and `$XDG_CACHE_HOME/keystone` (by default `~/.cache/keystone`) elsewhere. `KEYSTONE_CACHE_DIR` overrides the folder. Files no session has written to for 14 days are deleted the next time the hook writes one. The guards never create `.keystone/` in a project. Any error is silent. In OpenCode the guards plugin runs the same script: the loop-guard and context notes go on tool results (with the token usage and limit OpenCode reports), and on compaction the open ledger rows go into OpenCode's compaction prompt and the reminder onto the next tool result. OpenCode has no resume event, so there's no resume reminder there.
+
+Requires `python` on PATH for the scanner, the gate, the guards and their hooks.
 
 ## Layout
 
@@ -98,7 +121,7 @@ Requires `python` on PATH for the scanner, the gate and their hooks.
 keystone/
 ├── .claude-plugin/plugin.json
 ├── hooks/hooks.json
-├── scripts/slop_scan.py, ledger_gate.py, fixtures/
+├── scripts/slop_scan.py, ledger_gate.py, keystone_hook.py, fixtures/
 └── skills/
     ├── engineering-taste/  framing/  prior-art/  divergence/
     ├── interrogation/  production-bar/  decision-records/

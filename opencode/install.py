@@ -12,9 +12,12 @@ What lands where, under the target directory:
   commands/keystone/<name>.md      /keystone/<name> (/keystone:<name> in Claude Code)
   keystone/scripts/slop_scan.py    the scanner
   keystone/scripts/ledger_gate.py  the completion-ledger gate
+  keystone/scripts/keystone_hook.py  the session guards (loop guard, context and ledger reminders)
   plugins/keystone-slop-scan.js    scans files after edits and shows findings to the model, like the Claude hook
   plugins/keystone-ledger-gate.js  when a session goes idle with open ledger rows, prompts it to keep going,
                                    like the Claude Stop hook
+  plugins/keystone-guards.js       runs the session guards on tool calls and compaction, like the Claude
+                                   SessionStart/PostToolUse hooks
   keystone/.install-manifest.json  what was installed, so re-runs update in place and --uninstall is exact
 
 Re-running updates in place. Files that already exist and weren't installed by keystone are
@@ -34,11 +37,12 @@ HERE = Path(__file__).resolve().parent
 PLUGIN = HERE.parent / "plugins" / "keystone"
 
 MANIFEST_REL = "keystone/.install-manifest.json"
-SCRIPTS = ("slop_scan.py", "ledger_gate.py")  # copied to keystone/scripts/
+SCRIPTS = ("slop_scan.py", "ledger_gate.py", "keystone_hook.py")  # copied to keystone/scripts/
 # OpenCode plugins: template in opencode/ -> installed path, and the script each one runs.
 PLUGINS = (
     ("keystone-slop-scan.js", "plugins/keystone-slop-scan.js", "__KEYSTONE_SCANNER__", "slop_scan.py"),
     ("keystone-ledger-gate.js", "plugins/keystone-ledger-gate.js", "__KEYSTONE_LEDGER_GATE__", "ledger_gate.py"),
+    ("keystone-guards.js", "plugins/keystone-guards.js", "__KEYSTONE_HOOK__", "keystone_hook.py"),
 )
 SHARED_DIRS = {"skills", "commands", "plugins"}  # OpenCode's own folders; never removed unless we created them
 COMMAND_NOTE = "Keystone skills named below (e.g. `framing`) are loaded with the `skill` tool."
@@ -318,10 +322,10 @@ def install(target: Path, force: bool, dry: bool, log) -> int:
     n_cmds = sum(1 for r in files if r.startswith("commands/"))
     verb = "would install" if dry else "installed"
     print(
-        f"keystone {version} {verb} into {target}: {n_skills} skills, {n_cmds} commands, scanner, ledger gate, {len(PLUGINS)} plugins "
-        f"({counts['create']} new, {counts['update']} updated, {counts['same']} unchanged, {counts['remove']} removed)."
+        f"keystone {version} {verb} into {target}: {n_skills} skills, {n_cmds} commands, scanner, ledger gate, session guards, "
+        f"{len(PLUGINS)} plugins ({counts['create']} new, {counts['update']} updated, {counts['same']} unchanged, {counts['remove']} removed)."
     )
-    print(f"Scanner and ledger gate run with {python}. Restart OpenCode, then type /keystone.")
+    print(f"Scanner, ledger gate and session guards run with {python}. Restart OpenCode, then type /keystone.")
     return 0
 
 

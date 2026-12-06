@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Check the OpenCode installer end to end: install into a temp project, inspect the output,
-exercise both plugins under node, then uninstall. Stdlib only; needs `node` on PATH.
+exercise the three plugins under node, then uninstall. Stdlib only; needs `node` on PATH.
 
 Asserts:
   - 14 discipline skill folders with SKILL.md, 17 command files (router + 16 under keystone/);
@@ -11,6 +11,12 @@ Asserts:
     prompts the session with the open rows, stays quiet without a ledger, for a ledger older
     than the session, for subagent sessions, after an aborted turn, in plan mode and for other
     events, and gives up with a toast after 3 pushes with the ledger unchanged;
+  - the guards plugin passes `node --check`, and (driven with a fake client) appends the startup
+    ledger reminder to a session's first tool result, the loop-guard note to the 3rd identical
+    bash failure only, the context reminder once when the tracked usage reaches 70% of the
+    model's limit, puts the open rows into the compaction prompt and the compacted reminder on
+    the next tool result, re-arms the context reminder after compaction, skips subagent sessions
+    and leaves edits unscanned (the slop-scan plugin's job);
   - re-running is a no-op, a foreign same-named command is refused without --force;
   - --uninstall leaves nothing behind.
 """
@@ -122,6 +128,53 @@ console.log(JSON.stringify(r));
 """
 
 
+# Drives the installed guards plugin with a fake OpenCode client: tool.execute.after for bash
+# and read calls, message.updated events carrying token usage, experimental.chat.system.transform
+# carrying the model's limit, and experimental.session.compacting.
+GUARDS_TEST = r"""
+import { pathToFileURL } from "node:url";
+const { KeystoneGuards } = await import(pathToFileURL(process.env.KS_GUARDS_PLUGIN).href);
+const dir = process.env.KS_PROJECT;
+let parent = {};
+const client = { session: { get: async ({ path: p }) => ({ data: { id: p.id, directory: dir, ...parent } }) } };
+const hooks = await KeystoneGuards({ client, directory: dir, worktree: dir });
+const after = hooks["tool.execute.after"];
+const call = async (id, tool, args, output, metadata = {}) => {
+  const out = { title: "", output, metadata };
+  await after({ tool, sessionID: id, callID: "c", args }, out);
+  return out.output;
+};
+const fail = (id) => call(id, "bash", { command: 'python -c "import nonexistent_mod_xyz"' },
+  "Traceback (most recent call last):\nModuleNotFoundError: No module named 'nonexistent_mod_xyz'\n", { exit: 1 });
+const tokens = (id, input) => hooks.event({ event: { type: "message.updated", properties: { info: {
+  id: "m", role: "assistant", sessionID: id, modelID: "big-pickle", tokens: { input, output: 10, reasoning: 0, cache: { read: 0, write: 0 } } } } } });
+const r = {};
+r.first = await call("ses_1", "read", { filePath: "a.txt" }, "file contents");
+r.fails = [await fail("ses_1"), await fail("ses_1"), await fail("ses_1"), await fail("ses_1")];
+r.ok = await call("ses_1", "bash", { command: "echo hi" }, "hi\n", { exit: 0 });
+r.edit = await call("ses_1", "write", { filePath: dir + "/sloppy.py", content: "" }, "Wrote file successfully.");
+await hooks["experimental.chat.system.transform"]({ sessionID: "ses_1", model: { id: "big-pickle", limit: { context: 200000, output: 32000 } } }, { system: ["x"] });
+await tokens("ses_1", 100000);
+r.half = await call("ses_1", "read", { filePath: "a.txt" }, "file contents");
+await tokens("ses_1", 150000);
+r.high = await call("ses_1", "read", { filePath: "a.txt" }, "file contents");
+await tokens("ses_1", 151000);
+r.again = await call("ses_1", "read", { filePath: "a.txt" }, "file contents");
+const compacting = { context: [], prompt: undefined };
+await hooks["experimental.session.compacting"]({ sessionID: "ses_1" }, compacting);
+r.compactContext = compacting.context;
+r.afterCompact = await call("ses_1", "read", { filePath: "a.txt" }, "file contents");
+await tokens("ses_1", 150000);
+r.rearmed = await call("ses_1", "read", { filePath: "a.txt" }, "file contents");
+parent = { parentID: "ses_1" };
+r.childFirst = await call("ses_child", "read", { filePath: "a.txt" }, "file contents");
+const childCompacting = { context: [] };
+await hooks["experimental.session.compacting"]({ sessionID: "ses_child" }, childCompacting);
+r.childCompact = childCompacting.context;
+console.log(JSON.stringify(r));
+"""
+
+
 class CheckFailed(Exception):
     pass
 
@@ -160,9 +213,10 @@ def check(tmp: Path, node: str) -> None:
     ]
     expect(not leftovers, "Claude Code-only references in installed files:\n  " + "\n  ".join(leftovers))
 
-    expect((target / "keystone" / "scripts" / "ledger_gate.py").is_file(), "ledger_gate.py not installed")
+    for script in ("ledger_gate.py", "keystone_hook.py"):
+        expect((target / "keystone" / "scripts" / script).is_file(), f"{script} not installed")
     modules = {}
-    for name in ("keystone-slop-scan", "keystone-ledger-gate"):
+    for name in ("keystone-slop-scan", "keystone-ledger-gate", "keystone-guards"):
         plugin = target / "plugins" / f"{name}.js"
         expect(plugin.is_file(), f"plugin missing: {plugin}")
         # .mjs copy so node treats it as ESM whatever its version (OpenCode's Bun runtime does that for .js).
@@ -209,6 +263,53 @@ def check(tmp: Path, node: str) -> None:
     expect(g["pushes"] == ["prompt", "prompt", "prompt", "none"], f"expected 3 pushes, then none: {g['pushes']!r}")
     expect(len(g["toasts"]) == 1 and "gave up" in g["toasts"][0], f"expected one give-up toast: {g['toasts']!r}")
 
+    guards_project = tmp / "guards-project"
+    (guards_project / ".keystone").mkdir(parents=True)
+    (guards_project / ".git").mkdir()
+    (guards_project / ".keystone" / "ledger.md").write_text(
+        "# Completion ledger\nRequest: track my books\n\n| # | Requirement | Status | Evidence / needs |\n|---|---|---|---|\n"
+        "| 1 | Import | done | ran it |\n| 2 | Year export | open | |\n", encoding="utf-8",
+    )
+    (guards_project / "sloppy.py").write_text(SAMPLE, encoding="utf-8")
+    cache = tmp / "cache" / "keystone"  # the guards' per-user cache, kept out of the real one
+    env = {**os.environ, "KS_GUARDS_PLUGIN": str(modules["keystone-guards"]), "KS_PROJECT": str(guards_project),
+           "KEYSTONE_CACHE_DIR": str(cache)}
+    proc = subprocess.run(
+        [node, "--input-type=module", "-e", GUARDS_TEST], capture_output=True, text=True, timeout=180, env=env, check=False,
+    )
+    expect(proc.returncode == 0, "guards plugin test crashed", proc)
+    q = json.loads(proc.stdout.strip().splitlines()[-1])
+    expect(q["first"].startswith("file contents\n\nKeystone: this project's completion ledger") and "#2 Year export (open)" in q["first"],
+           f"first tool result: expected the startup ledger reminder: {q['first']!r}")
+    plain_fail = "Traceback (most recent call last):\nModuleNotFoundError: No module named 'nonexistent_mod_xyz'\n"
+    expect(q["fails"][0] == q["fails"][1] == q["fails"][3] == plain_fail, f"loop guard spoke outside the 3rd failure: {q['fails']!r}")
+    expect(q["fails"][2].startswith(plain_fail + "\n\nKeystone: `python -c") and "failed the same way 3 times" in q["fails"][2],
+           f"3rd identical bash failure: expected the loop note: {q['fails'][2]!r}")
+    expect(q["ok"] == "hi\n" and q["edit"] == "Wrote file successfully.", f"success or edit output changed: {q['ok']!r} {q['edit']!r}")
+    expect(q["half"] == "file contents" and q["again"] == "file contents", f"context reminder at 50% or twice: {q['half']!r} {q['again']!r}")
+    expect("context is at ~75%" in q["high"] and ".keystone/ledger.md" in q["high"], f"75% of the limit: expected the reminder: {q['high']!r}")
+    expect(len(q["compactContext"]) == 1 and "#2 Year export (open)" in q["compactContext"][0],
+           f"compaction prompt: expected the open rows: {q['compactContext']!r}")
+    expect("Keystone: context was compacted." in q["afterCompact"], f"after compaction: expected the reminder: {q['afterCompact']!r}")
+    expect("context is at ~75%" in q["rearmed"], f"after compaction the context reminder should fire again: {q['rearmed']!r}")
+    expect(q["childFirst"] == "file contents" and q["childCompact"] == [], f"subagent session got reminders: {q['childFirst']!r} {q['childCompact']!r}")
+    expect((guards_project / ".keystone" / "hook-state.json").is_file() and not cache.exists(),
+           "a project with .keystone/ should keep the guard state there, not in the cache")
+
+    bare = tmp / "bare-project"  # no .keystone/: the guards work from the cache and create nothing in the project
+    (bare / ".git").mkdir(parents=True)
+    (bare / "sloppy.py").write_text(SAMPLE, encoding="utf-8")
+    proc = subprocess.run(
+        [node, "--input-type=module", "-e", GUARDS_TEST], capture_output=True, text=True, timeout=180,
+        env={**env, "KS_PROJECT": str(bare)}, check=False,
+    )
+    expect(proc.returncode == 0, "guards plugin test crashed (project without .keystone/)", proc)
+    q = json.loads(proc.stdout.strip().splitlines()[-1])
+    expect(q["first"] == "file contents" and "failed the same way 3 times" in q["fails"][2] and "context is at ~75%" in q["high"],
+           f"guards without .keystone/: expected no ledger reminder, but the loop and context notes: {q!r}")
+    expect(not (bare / ".keystone").exists(), "the guards created .keystone/ in a project that had none")
+    expect(len(list(cache.glob("hook-state-*.json"))) == 1, f"expected one cache state file: {list(cache.glob('*'))!r}")
+
     proc = install("--project", str(project))
     expect(proc.returncode == 0 and "(0 new, 0 updated," in proc.stdout, "re-install was not a no-op", proc)
 
@@ -240,7 +341,8 @@ def main() -> int:
     print(
         f"check_opencode: OK ({EXPECTED_SKILLS} skills, {EXPECTED_COMMANDS} commands, no Claude-only refs, "
         "slop-scan plugin scans write/edit/apply_patch, ledger-gate plugin prompts on idle and gives up after 3, "
-        "idempotent, refuses foreign files, clean uninstall)"
+        "guards plugin: loop guard, context and ledger reminders, compaction context, "
+        "no .keystone/ created (cache state), idempotent, refuses foreign files, clean uninstall)"
     )
     return 0
 
