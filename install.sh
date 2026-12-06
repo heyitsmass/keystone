@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Install keystone into OpenCode (Linux, macOS). Needs python3 >= 3.10, curl or wget, and tar.
 #
-#   curl -fsSL https://raw.githubusercontent.com/heyitsmass/keystone/main/install.sh | bash
-#   curl -fsSL https://raw.githubusercontent.com/heyitsmass/keystone/main/install.sh | bash -s -- --project ~/my-app
-#   curl -fsSL https://raw.githubusercontent.com/heyitsmass/keystone/main/install.sh | bash -s -- --uninstall
+#   curl -fsSL https://keystone.heyitsmass.dev/install | bash
+#   curl -fsSL https://keystone.heyitsmass.dev/install | bash -s -- --project ~/my-app
+#   curl -fsSL https://keystone.heyitsmass.dev/install | bash -s -- --uninstall
 #
 # Downloads the repo tarball into a temp dir, runs opencode/install.py from it with your
 # arguments, and deletes the temp dir. The installed files don't depend on the download.
@@ -44,7 +44,7 @@ main() {
 Install keystone into OpenCode.
 
 Usage:
-  curl -fsSL https://raw.githubusercontent.com/$repo/main/install.sh | bash [-s -- OPTIONS]
+  curl -fsSL https://keystone.heyitsmass.dev/install | bash [-s -- OPTIONS]
   bash install.sh [OPTIONS]
 
 Options (passed to opencode/install.py):
