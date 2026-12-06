@@ -113,7 +113,8 @@ EOF
         step "Using local checkout $src"
     else
         command -v tar >/dev/null 2>&1 || fail "tar is required"
-        local url="https://codeload.github.com/$repo/tar.gz/$ref"
+        local base="${KEYSTONE_TARBALL_BASE:-https://codeload.github.com/$repo/tar.gz}"
+        local url="$base/$ref"
         KEYSTONE_TMP="$(mktemp -d "${TMPDIR:-/tmp}/keystone.XXXXXX")"
         trap cleanup EXIT
         trap 'exit 130' INT
