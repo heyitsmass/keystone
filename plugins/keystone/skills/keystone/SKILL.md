@@ -1,8 +1,8 @@
 ---
 name: keystone
-description: "Entry point and router for the keystone engineering suite. Lists the commands and recommends which to run for a goal. Invoke with /keystone or /keystone <what you want to do>."
+description: "Entry point for the keystone engineering suite. With no arguments, lists the commands; with a question, recommends one; with a task, does the task now with keystone's disciplines loaded. Invoke with /keystone or /keystone <task or question>."
 disable-model-invocation: true
-argument-hint: "[goal or question]"
+argument-hint: "[task or question]"
 ---
 
 # Keystone
@@ -52,6 +52,12 @@ Narrow targets give better results: a module or directory beats "the whole repo"
 
 ## Routing
 
-If the request above is empty, print the table and the flows, then stop.
+Decide which of three cases the request above is:
 
-Otherwise, pick the best one or two commands for it, explain the choice in one line, and ask whether to run it. If the request is clearly a direct task (for example "harden src/queue"), tell the user the exact command to type, since one command cannot invoke another directly. Don't start the work yourself from here.
+1. **Empty**: print the table and the flows, then stop.
+2. **A question about keystone or which command to use** ("what should I run to…", "how do I…"): recommend the best one or two commands in a line each, with the exact text to type, and stop.
+3. **Anything else is a task: do it now, here, with keystone loaded.** Don't recommend a command, don't summarise the task back, and don't stop to ask whether to start; the user already did by sending it. In particular, a task that says "no questions", "one pass", "build", "from scratch" or "continue until done" is an instruction to build, never a request for routing.
+   - Load `engineering-taste` and `continuance`, plus every discipline whose description fits the task (for a new system: `framing`, `prior-art`, `algorithmic-design`, `decision-records`; for performance: `performance-engineering`; for parsers: `language-engineering`; for concurrency and queues: `workload-orchestration`; for I/O-heavy data: `data-efficiency`).
+   - If the task matches one command's purpose (architect, harden, tune, grammar, finish…), follow that command's steps inline: read its definition (in Claude Code, `skills/<command>/SKILL.md` in the keystone plugin folder; in OpenCode, `commands/keystone/<command>.md` in the OpenCode config folder) and apply it here. If you can't find it, apply the disciplines directly.
+   - For any multi-step build, write `.keystone/ledger.md` first (per `continuance`) from every requirement in the request, then build until every row is done or truly blocked. Large requests are split across subagents, not cut short.
+   - Ask the user only for true blockers (per `continuance`), all at once and early; if the request says questions aren't possible, choose the lowest-regret option, record it in the decision log, and keep building.
