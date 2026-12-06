@@ -43,10 +43,10 @@ Settings in `.keystone/config.json`, with their defaults: `"ledger_reminder": tr
 Keystone also runs in [OpenCode](https://opencode.ai). On Linux and macOS, install it with one line (needs Python 3.10+, curl or wget, and tar; no git):
 
 ```
-curl -fsSL https://raw.githubusercontent.com/heyitsmass/keystone/main/install.sh | bash                           # every project: ~/.config/opencode
-curl -fsSL https://raw.githubusercontent.com/heyitsmass/keystone/main/install.sh | bash -s -- --project ~/my-app   # one project: ~/my-app/.opencode
-curl -fsSL https://raw.githubusercontent.com/heyitsmass/keystone/main/install.sh | bash -s -- --uninstall         # remove it (add --project if you used it)
-curl -fsSL https://raw.githubusercontent.com/heyitsmass/keystone/main/install.sh | KEYSTONE_REF=COMMIT_SHA bash   # pin a tag, branch or commit
+curl -fsSL https://keystone.heyitsmass.dev/install | bash                           # every project: ~/.config/opencode
+curl -fsSL https://keystone.heyitsmass.dev/install | bash -s -- --project ~/my-app   # one project: ~/my-app/.opencode
+curl -fsSL https://keystone.heyitsmass.dev/install | bash -s -- --uninstall         # remove it (add --project if you used it)
+curl -fsSL https://keystone.heyitsmass.dev/install/COMMIT_SHA | bash                # pin a tag, branch or commit
 ```
 
 It downloads the repo into a temp folder, runs `opencode/install.py` with your arguments (so `--dry-run` and `--force` below work too) and deletes the download. Re-run the same line to update.
@@ -82,6 +82,7 @@ plugins/keystone/                 the plugin
   evals/                          test cases for `claude plugin eval`
 opencode/                         OpenCode installer, generated from the plugin
 install.sh                        one-line OpenCode installer for Linux/macOS (runs opencode/install.py)
+cloudflare/                       Worker serving keystone.heyitsmass.dev/install (deploy: cd cloudflare && npx wrangler deploy)
 ```
 
 ## Evaluation

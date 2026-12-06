@@ -17,12 +17,12 @@ It assumes one person building something in their free time: no team process, fe
 On Linux and macOS (Python 3.10+, curl or wget, tar):
 
 ```
-curl -fsSL https://raw.githubusercontent.com/heyitsmass/keystone/main/install.sh | bash                           # every project
-curl -fsSL https://raw.githubusercontent.com/heyitsmass/keystone/main/install.sh | bash -s -- --project ~/my-app   # one project
-curl -fsSL https://raw.githubusercontent.com/heyitsmass/keystone/main/install.sh | bash -s -- --uninstall         # remove it
+curl -fsSL https://keystone.heyitsmass.dev/install | bash                           # every project
+curl -fsSL https://keystone.heyitsmass.dev/install | bash -s -- --project ~/my-app   # one project
+curl -fsSL https://keystone.heyitsmass.dev/install | bash -s -- --uninstall         # remove it
 ```
 
-Re-run to update; `KEYSTONE_REF=<tag|branch|commit>` before `bash` pins a version. On Windows, or from a clone of the repo (Python 3.10+; `python` instead of `python3` on Windows):
+Re-run to update; `https://keystone.heyitsmass.dev/install/<tag|branch|commit>` pins a version. On Windows, or from a clone of the repo (Python 3.10+; `python` instead of `python3` on Windows):
 
 ```
 python3 opencode/install.py                      # every project: ~/.config/opencode
