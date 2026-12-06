@@ -53,13 +53,16 @@ Options (passed to opencode/install.py):
   --uninstall     remove what a previous install put there (add the same --project)
   --dry-run       print the actions without changing anything
   --force         overwrite same-named skills/commands that keystone didn't install
+  --opencode-version 1|2
+                  install the plugins for OpenCode 1.x or 2.x (default: what
+                  \`opencode --version\` says, or 2 when opencode isn't on PATH)
   -h, --help      show this help
 
 Environment:
   KEYSTONE_REF=<branch|tag|commit>  version to install (default: main)
   KEYSTONE_SOURCE=<dir>             use a local checkout instead of downloading
 
-Re-run the same command to update in place.
+Re-run the same command to update in place, also after upgrading OpenCode.
 EOF
                 return 0
                 ;;

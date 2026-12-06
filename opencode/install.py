@@ -5,6 +5,12 @@
   python opencode/install.py --project DIR    # one project: DIR/.opencode
   python opencode/install.py --uninstall      # remove exactly what was installed (add --project DIR for a project)
   python opencode/install.py --dry-run ...    # print the actions, change nothing
+  python opencode/install.py --opencode-version 1   # plugins for OpenCode 1.x (default: what `opencode --version` says)
+
+OpenCode 1.x and 2.x take different plugins (1.x's legacy plugin API, 2.x's V2 API), templated in
+opencode/v1/ and opencode/v2/. The installer asks `opencode --version` which set to install; when
+opencode isn't on PATH or its version can't be read, it installs the 2.x set. Both sets install to
+the same paths, so re-running after an OpenCode upgrade swaps them in place.
 
 What lands where, under the target directory:
   skills/<name>/                   the 14 disciplines (SKILL.md + references/), loaded with the `skill` tool
@@ -30,6 +36,7 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
@@ -39,12 +46,15 @@ PLUGIN = HERE.parent / "plugins" / "keystone"
 
 MANIFEST_REL = "keystone/.install-manifest.json"
 SCRIPTS = ("slop_scan.py", "ledger_gate.py", "keystone_hook.py")  # copied to keystone/scripts/
-# OpenCode plugins: template in opencode/ -> installed path, and the script each one runs.
+# OpenCode plugins: template opencode/v<major>/<name> -> plugins/<name>, and the script each one runs.
 PLUGINS = (
-    ("keystone-slop-scan.js", "plugins/keystone-slop-scan.js", "__KEYSTONE_SCANNER__", "slop_scan.py"),
-    ("keystone-ledger-gate.js", "plugins/keystone-ledger-gate.js", "__KEYSTONE_LEDGER_GATE__", "ledger_gate.py"),
-    ("keystone-guards.js", "plugins/keystone-guards.js", "__KEYSTONE_HOOK__", "keystone_hook.py"),
+    ("keystone-slop-scan.js", "__KEYSTONE_SCANNER__", "slop_scan.py"),
+    ("keystone-ledger-gate.js", "__KEYSTONE_LEDGER_GATE__", "ledger_gate.py"),
+    ("keystone-guards.js", "__KEYSTONE_HOOK__", "keystone_hook.py"),
 )
+OPENCODE_MAJORS = (1, 2)  # OpenCode versions with a plugin set; the newest is the default
+VERSION_RE = re.compile(r"(?<![\w.])v?((\d+)\.\d+(?:\.\d+)?)")  # "1.19.6", "opencode v2.4.5"
+VERSION_TIMEOUT_S = 20
 SHARED_DIRS = {"skills", "commands", "plugins"}  # OpenCode's own folders; never removed unless we created them
 COMMAND_NOTE = "Keystone skills named below (e.g. `framing`) are loaded with the `skill` tool."
 
@@ -151,7 +161,7 @@ class Generator:
         return COMMAND_REF_RE.sub(lambda m: f"/keystone/{m.group(1)}", text)
 
 
-def build(target: Path, python: str) -> dict[str, bytes]:
+def build(target: Path, python: str, opencode_major: int) -> dict[str, bytes]:
     """Every file to install, as {path relative to target: content}. Nothing touches disk."""
     skills = [parse_skill(p) for p in sorted((PLUGIN / "skills").glob("*/SKILL.md"))]
     if not skills:
@@ -187,13 +197,14 @@ def build(target: Path, python: str) -> dict[str, bytes]:
     for script in SCRIPTS:
         files[f"keystone/scripts/{script}"] = (PLUGIN / "scripts" / script).read_bytes()
 
-    for template, rel, script_placeholder, script in PLUGINS:
+    for name, script_placeholder, script in PLUGINS:
+        template = f"v{opencode_major}/{name}"
         js = (HERE / template).read_text(encoding="utf-8")
         for placeholder, value in (("__KEYSTONE_PYTHON__", python), (script_placeholder, f"{gen.scripts_dir}/{script}")):
             if js.count(f'"{placeholder}"') != 1:
                 raise InstallError(f"{template}: expected exactly one \"{placeholder}\"")
             js = js.replace(f'"{placeholder}"', json.dumps(value))
-        files[rel] = js.encode("utf-8")
+        files[f"plugins/{name}"] = js.encode("utf-8")
 
     leftovers = [
         f"  {rel}: {token}" for rel, data in sorted(files.items())
@@ -207,7 +218,7 @@ def build(target: Path, python: str) -> dict[str, bytes]:
 # ---- disk side ---------------------------------------------------------------------------------
 
 def default_target() -> Path:
-    # OpenCode 1.19 uses xdg-basedir on every OS, Windows included: $XDG_CONFIG_HOME or ~/.config.
+    # OpenCode (1.19 and 2.x) uses xdg-basedir on every OS, Windows included: $XDG_CONFIG_HOME or ~/.config.
     xdg = os.environ.get("XDG_CONFIG_HOME", "")
     base = Path(xdg) if xdg and Path(xdg).is_absolute() else Path.home() / ".config"
     return base / "opencode"
@@ -248,8 +259,11 @@ def ancestors(rel: str) -> list[str]:
     return ["/".join(parts[: i + 1]) for i in range(len(parts))]
 
 
-def write_manifest(target: Path, files: list[str], dirs: list[str], version: str, dry: bool) -> None:
-    data = {"name": "keystone", "version": version, "source": PLUGIN.as_posix(), "files": sorted(files), "dirs": sorted(dirs)}
+def write_manifest(target: Path, files: list[str], dirs: list[str], version: str, opencode_major: int, dry: bool) -> None:
+    data = {
+        "name": "keystone", "version": version, "opencode": opencode_major, "source": PLUGIN.as_posix(),
+        "files": sorted(files), "dirs": sorted(dirs),
+    }
     if not dry:
         path = target / MANIFEST_REL
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -276,9 +290,37 @@ def plugin_version() -> str:
         return "?"
 
 
-def install(target: Path, force: bool, dry: bool, log) -> int:
+def detect_opencode() -> tuple[int, str]:
+    """Which plugin set to install, from `opencode --version`, and why (for the summary line)."""
+    newest = OPENCODE_MAJORS[-1]
+    exe = shutil.which("opencode")
+    if exe is None:
+        return newest, "opencode is not on PATH"
+    try:
+        proc = subprocess.run(
+            [exe, "--version"], capture_output=True, encoding="utf-8", errors="replace",
+            stdin=subprocess.DEVNULL, timeout=VERSION_TIMEOUT_S, check=False,
+        )
+        found = VERSION_RE.search(f"{proc.stdout}\n{proc.stderr}")
+    except (OSError, subprocess.SubprocessError):
+        found = None
+    if found is None:
+        return newest, "couldn't read the version from `opencode --version`"
+    version, major = found.group(1), int(found.group(2))
+    if major > newest:
+        return newest, f"OpenCode {version} is newer than this keystone knows"
+    return max(major, OPENCODE_MAJORS[0]), f"found OpenCode {version}"  # 0.x had the 1.x plugin API
+
+
+def install(target: Path, force: bool, dry: bool, log, opencode_major: int | None = None) -> int:
     python = python_exe()
-    files = build(target, python)
+    if opencode_major is None:
+        opencode_major, why = detect_opencode()
+        if not why.startswith("found"):
+            why += "; pass --opencode-version 1 for OpenCode 1.x"
+    else:
+        why = f"--opencode-version {opencode_major}"
+    files = build(target, python, opencode_major)
     old = read_manifest(target)
     old_files = set(old["files"]) if old else set()
     owned_units = {unit_of(r) for r in old_files} | ({"keystone"} if old else set())
@@ -302,7 +344,7 @@ def install(target: Path, force: bool, dry: bool, log) -> int:
 
     version = plugin_version()
     # Record the union first, so an interrupted run still leaves a manifest covering every file it wrote.
-    write_manifest(target, list(old_files | set(files)), list(dirs), version, dry)
+    write_manifest(target, list(old_files | set(files)), list(dirs), version, opencode_major, dry)
 
     counts = {"create": 0, "update": 0, "same": 0, "remove": 0}
     for rel, data in sorted(files.items()):
@@ -321,7 +363,7 @@ def install(target: Path, force: bool, dry: bool, log) -> int:
             (target / rel).unlink(missing_ok=True)
     stale_dirs = {d for rel in old_files - set(files) for d in ancestors(rel) if d not in SHARED_DIRS} - new_dirs
     remove_empty_dirs(target, stale_dirs, dry, log)
-    write_manifest(target, list(files), list(dirs - stale_dirs), version, dry)
+    write_manifest(target, list(files), list(dirs - stale_dirs), version, opencode_major, dry)
 
     n_skills = sum(1 for r in files if r.startswith("skills/") and r.endswith("/SKILL.md"))
     n_cmds = sum(1 for r in files if r.startswith("commands/"))
@@ -330,6 +372,7 @@ def install(target: Path, force: bool, dry: bool, log) -> int:
         f"keystone {version} {verb} into {target}: {n_skills} skills, {n_cmds} commands, scanner, ledger gate, session guards, "
         f"{len(PLUGINS)} plugins ({counts['create']} new, {counts['update']} updated, {counts['same']} unchanged, {counts['remove']} removed)."
     )
+    print(f"Plugins for OpenCode {opencode_major}.x ({why}).")
     print(f"Scanner, ledger gate and session guards run with {python}. Restart OpenCode, then type /keystone.")
     return 0
 
@@ -360,6 +403,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--uninstall", action="store_true", help="remove what a previous install put there")
     ap.add_argument("--dry-run", action="store_true", help="print the actions without changing anything")
     ap.add_argument("--force", action="store_true", help="overwrite same-named skills/commands that keystone didn't install")
+    ap.add_argument(
+        "--opencode-version", type=int, choices=OPENCODE_MAJORS, metavar="{1,2}",
+        help="install the plugins for this OpenCode major version (default: from `opencode --version`, else 2)",
+    )
     args = ap.parse_args(argv)
 
     if args.project:
@@ -372,7 +419,9 @@ def main(argv: list[str] | None = None) -> int:
 
     log = print if args.dry_run else (lambda _msg: None)
     try:
-        return uninstall(target, args.dry_run, log) if args.uninstall else install(target, args.force, args.dry_run, log)
+        if args.uninstall:
+            return uninstall(target, args.dry_run, log)
+        return install(target, args.force, args.dry_run, log, args.opencode_version)
     except InstallError as e:
         print(f"install.py: error: {e}", file=sys.stderr)
         return 1

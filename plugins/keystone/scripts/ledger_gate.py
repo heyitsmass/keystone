@@ -19,8 +19,8 @@ blocks in one session with the ledger unchanged, it lets the stop through and te
 why. State lives in .keystone/ledger-gate.json, which it lists in .keystone/.gitignore. Any
 error allows the stop: the gate must never trap a session.
 
-Session start, in order: `keystone_session_start` (epoch seconds; the OpenCode plugin at
-opencode/keystone-ledger-gate.js sends the session's created time with its Stop-shaped event),
+Session start, in order: `keystone_session_start` (epoch seconds; the OpenCode plugin,
+opencode/v1/ or v2/keystone-ledger-gate.js, sends the session's created time with its Stop-shaped event),
 the creation time of transcript_path, the first timestamp inside it (Linux has no file
 creation time), then the time this gate first saw the session. Unknown: no gating.
 Stdlib only, Python 3.10+.

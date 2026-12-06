@@ -60,12 +60,14 @@ python3 opencode/install.py                      # every project: ~/.config/open
 python3 opencode/install.py --project ~/my-app   # one project: ~/my-app/.opencode
 ```
 
+Both OpenCode 1.x and 2.x are supported: the installer checks `opencode --version` and installs the matching plugins (2.x if it can't tell; `--opencode-version 1` or `2` overrides), so re-run it after upgrading OpenCode.
+
 Restart OpenCode and type `/keystone`. The installer builds the OpenCode version from `plugins/keystone`, so there's one source of truth:
 
 - disciplines become OpenCode skills, loaded with the `skill` tool;
 - commands become `/keystone/<name>`, so `/keystone:shape` is `/keystone/shape` (`/keystone` is still the menu);
 - the scanner hook becomes a small OpenCode plugin that adds its findings to the result of each edit, same text as in Claude Code;
-- the ledger gate becomes a plugin that, when a session goes idle with open ledger rows, sends the same reason back as the next prompt (in the TUI or server; one-shot `opencode run` exits before it could);
+- the ledger gate becomes a plugin that, when a session goes idle with open ledger rows, sends the same reason back as the next prompt (OpenCode 1.x's one-shot `opencode run` exits before it could);
 - the session guards become a plugin that adds the loop-guard and context notes to tool results, and on compaction puts the open ledger rows into OpenCode's compaction prompt and the reminder on the next tool result (OpenCode has no resume event, so there's no resume reminder).
 
 With a clone, re-run it after a `git pull` to update. `--uninstall` (plus the same `--project`, if you used one) removes exactly what it installed, and `--dry-run` shows what it would do. It won't overwrite a skill or command of yours with the same name unless you pass `--force`.
